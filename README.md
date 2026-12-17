@@ -56,3 +56,18 @@ python -m robo_advisor rebalance --value 100000 --risk 3 --current VTI:40000,BND
 ## Disclaimer
 
 Educational and informational use only. Not investment advice.
+
+## Citation
+
+```bibtex
+@software{robo-advisor,
+  title = {Robo Advisor},
+  author = {binkljinokef},
+  year = {2026},
+  url = {https://github.com/binkljinokef/robo-advisor}
+}
+```
+
+Architecture: `core.py` (pure stdlib) → `__main__.py` (CLI) → `data/` (bundled CSV) → `docs/` (GitHub Pages landing).
+
+Code: https://github.com/binkljinokef/robo-advisor
