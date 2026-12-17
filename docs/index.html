@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Robo Advisor — Open-Source Allocation &amp; Rebalancing CLI</title>
+  <meta name="description" content="Robo advisor in one dependency-free Python CLI: map a 1-5 risk score to a BND/VTI/VXUS ETF portfolio and generate exact BUY/SELL/HOLD rebalance orders." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #070b12; --bg-elevated: #0d1420; --bg-card: rgba(15, 23, 36, 0.78); --border: rgba(148, 163, 184, 0.14); --border-strong: rgba(52, 211, 153, 0.34); --text: #f1f5f9; --text-muted: #94a3b8; --text-dim: #64748b; --accent: #34d399; --accent-2: #38bdf8; --accent-3: #818cf8; --rose: #fb7185; --amber: #fbbf24; --accent-glow: rgba(52, 211, 153, 0.16); --radius: 14px; --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background-color: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; background-image: radial-gradient(ellipse 80% 50% at 50% -15%, rgba(52, 211, 153, 0.14), transparent 70%), radial-gradient(ellipse 60% 40% at 85% 15%, rgba(56, 189, 248, 0.09), transparent 65%), linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px; }
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    header { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px); background: rgba(7, 11, 18, 0.8); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; letter-spacing: -0.02em; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, rgba(52, 211, 153, 0.22), rgba(56, 189, 248, 0.22)); border: 1px solid var(--border-strong); color: var(--accent); font-family: var(--mono); font-size: 0.78rem; font-weight: 700; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.9rem; color: var(--text-muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-social { display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted); transition: color 0.16s ease; }
+    .nav-social:hover { color: var(--accent-2); }
+    .nav-cta { padding: 8px 14px; border-radius: 9px; background: rgba(52, 211, 153, 0.12); border: 1px solid var(--border-strong); color: var(--accent) !important; font-weight: 600; font-size: 0.85rem; transition: background 0.18s ease, transform 0.18s ease; }
+    .nav-cta:hover { background: rgba(52, 211, 153, 0.2); transform: translateY(-1px); }
+    .hero { padding: 80px 0 54px; text-align: center; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.28); color: #6ee7b7; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 22px; }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    h1 { font-size: clamp(2.5rem, 6vw, 4.15rem); font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; margin-bottom: 18px; background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-sub { max-width: 660px; margin: 0 auto 32px; font-size: 1.1rem; color: var(--text-muted); }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 0.94rem; font-family: var(--sans); border: 1px solid var(--border); transition: all 0.18s ease; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, #34d399, #10b981); color: #03150e; border-color: transparent; box-shadow: 0 10px 30px rgba(52, 211, 153, 0.22); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(52, 211, 153, 0.34); }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text); }
+    .btn-secondary:hover { border-color: rgba(148, 163, 184, 0.35); background: #131d2e; }
+    .terminal { max-width: 820px; margin: 0 auto; text-align: left; background: #0a101b; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(52, 211, 153, 0.06); overflow: hidden; }
+    .terminal-bar { display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; background: rgba(15, 23, 36, 0.92); border-bottom: 1px solid var(--border); }
+    .dots { display: flex; gap: 7px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .dots span:nth-child(1) { background: #ef4444; opacity: 0.85; }
+    .dots span:nth-child(2) { background: #f59e0b; opacity: 0.85; }
+    .dots span:nth-child(3) { background: #10b981; opacity: 0.85; }
+    .terminal-title { font-family: var(--mono); font-size: 0.76rem; color: var(--text-dim); }
+    .copy-btn { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); background: rgba(148, 163, 184, 0.08); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease; }
+    .copy-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .terminal pre { padding: 18px 22px; font-family: var(--mono); font-size: 0.84rem; line-height: 1.7; overflow-x: auto; color: #e2e8f0; }
+    .terminal-out { border-top: 1px solid var(--border); background: rgba(7, 11, 18, 0.65); padding: 14px 22px 18px; font-family: var(--mono); font-size: 0.8rem; line-height: 1.65; color: #94a3b8; overflow-x: auto; }
+    .terminal-out-label { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; }
+    .prompt { color: var(--accent); user-select: none; }
+    .cmd-comment { color: var(--text-dim); }
+    .cmd-flag { color: var(--accent-2); }
+    .out-buy { color: #34d399; font-weight: 600; }
+    section { padding: 54px 0; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 26px; flex-wrap: wrap; }
+    .kicker { font-family: var(--mono); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 6px; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; letter-spacing: -0.025em; }
+    .section-desc { color: var(--text-muted); max-width: 540px; font-size: 0.95rem; }
+    .section-desc code { font-family: var(--mono); font-size: 0.84rem; color: var(--accent-2); background: rgba(56, 189, 248, 0.08); padding: 2px 6px; border-radius: 5px; }
+    .sleeves-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; backdrop-filter: blur(8px); transition: border-color 0.2s ease, transform 0.2s ease; }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .sleeve-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .etf-pill { font-family: var(--mono); font-weight: 700; font-size: 0.85rem; padding: 4px 10px; border-radius: 7px; border: 1px solid transparent; }
+    .etf-bnd { background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.28); color: #38bdf8; }
+    .etf-vti { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.28); color: #34d399; }
+    .etf-vxus { background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.3); color: #a5b4fc; }
+    .sleeve-range { font-family: var(--mono); font-size: 0.82rem; color: var(--text-muted); }
+    .sleeve-title { font-weight: 600; font-size: 1.02rem; margin-bottom: 6px; }
+    .sleeve-desc { font-size: 0.88rem; color: var(--text-muted); }
+    .table-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); }
+    .table-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 20px; border-bottom: 1px solid var(--border); background: rgba(15, 23, 36, 0.88); font-family: var(--mono); font-size: 0.8rem; color: var(--text-muted); }
+    .pill-live { display: inline-flex; align-items: center; gap: 6px; color: #6ee7b7; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 0.91rem; }
+    th { font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); font-weight: 600; background: rgba(7, 11, 18, 0.4); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(52, 211, 153, 0.04); }
+    tbody tr.active-row { background: rgba(52, 211, 153, 0.08); }
+    .mini-mix-bar { display: flex; height: 7px; width: 130px; border-radius: 999px; overflow: hidden; background: rgba(148, 163, 184, 0.12); }
+    .seg-bnd { background: #38bdf8; }
+    .seg-vti { background: #34d399; }
+    .seg-vxus { background: #818cf8; }
+    .meta-strip { margin-top: 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .mini-card { background: rgba(13, 20, 32, 0.7); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; display: flex; align-items: center; gap: 12px; }
+    .mini-icon { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.24); color: var(--accent); font-family: var(--mono); font-size: 0.78rem; font-weight: 700; flex-shrink: 0; }
+    .mini-card strong { display: block; font-size: 0.92rem; font-weight: 600; }
+    .mini-card span { font-size: 0.82rem; color: var(--text-muted); }
+    .demo-shell { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: 0 22px 60px rgba(0, 0, 0, 0.42); }
+    .demo-grid { display: grid; grid-template-columns: 350px 1fr; gap: 24px; align-items: start; }
+    .control-panel { background: rgba(7, 11, 18, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+    .ctrl-label-row { display: flex; align-items: center; justify-content: space-between; font-size: 0.84rem; font-weight: 600; margin-bottom: 8px; }
+    .profile-pill { font-family: var(--mono); font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.3); color: #6ee7b7; }
+    .risk-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
+    .risk-btn { font-family: var(--mono); font-weight: 700; font-size: 0.88rem; padding: 8px 0; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-muted); cursor: pointer; transition: all 0.15s ease; }
+    .risk-btn:hover { color: var(--text); border-color: rgba(148, 163, 184, 0.35); }
+    .risk-btn.active { background: rgba(52, 211, 153, 0.18); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 14px rgba(52, 211, 153, 0.16); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-group label { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; font-weight: 500; }
+    .num-input { width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0a101b; color: var(--text); font-family: var(--mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    .num-input:focus { outline: none; border-color: var(--accent); }
+    .holdings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 8px; font-family: var(--mono); border: 1px solid var(--border); background: rgba(148, 163, 184, 0.08); color: var(--text-muted); cursor: pointer; transition: all 0.15s ease; }
+    .btn-sm:hover { color: var(--text); border-color: var(--border-strong); background: rgba(52, 211, 153, 0.1); }
+    .output-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .alloc-visual { background: rgba(7, 11, 18, 0.55); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+    .alloc-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 0.85rem; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 9px; height: 9px; border-radius: 3px; }
+    .stacked-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: rgba(148, 163, 184, 0.12); border: 1px solid var(--border); }
+    .stacked-seg { height: 100%; transition: width 0.25s ease; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi-box { padding: 10px 12px; border-radius: 9px; background: rgba(15, 23, 36, 0.7); border: 1px solid var(--border); }
+    .kpi-box span { display: block; font-size: 0.74rem; color: var(--text-dim); font-family: var(--mono); text-transform: uppercase; }
+    .kpi-box strong { font-family: var(--mono); font-size: 1rem; color: var(--text); }
+    .action-pill { display: inline-block; font-family: var(--mono); font-size: 0.74rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
+    .act-buy { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.34); color: #34d399; }
+    .act-sell { background: rgba(251, 113, 133, 0.14); border-color: rgba(251, 113, 133, 0.34); color: #fb7185; }
+    .act-hold { background: rgba(148, 163, 184, 0.12); border-color: rgba(148, 163, 184, 0.24); color: #94a3b8; }
+    .drift-pos { color: #34d399; font-family: var(--mono); }
+    .drift-neg { color: #fb7185; font-family: var(--mono); }
+    .drift-zero { color: var(--text-muted); font-family: var(--mono); }
+    .cli-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #0a101b; border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; }
+    .cli-preview code { font-family: var(--mono); font-size: 0.8rem; color: #cbd5e1; overflow-x: auto; white-space: nowrap; }
+    .faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    details { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; transition: border-color 0.2s ease; }
+    details[open] { border-color: var(--border-strong); }
+    summary { list-style: none; cursor: pointer; font-weight: 600; font-size: 0.97rem; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; content: '+'  / ''; font-family: var(--mono); color: var(--accent); font-size: 1.15rem; flex-shrink: 0; }
+    details[open] > summary::after { content: '\2212'; content: '\2212'  / ''; }
+    details p { margin-top: 12px; font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+    details code { font-family: var(--mono); font-size: 0.82rem; color: var(--accent); background: rgba(52, 211, 153, 0.08); padding: 2px 6px; border-radius: 5px; }
+    footer { border-top: 1px solid var(--border); padding: 34px 0 48px; margin-top: 24px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 0.88rem; color: var(--text-dim); }
+    .footer-links { display: flex; align-items: center; gap: 16px; }
+    .footer-links a:hover { color: var(--accent); }
+    .disclaimer { color: var(--text-muted); font-weight: 500; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+     }
+    @media (max-width: 920px) { .sleeves-grid { grid-template-columns: 1fr; }
+    .meta-strip { grid-template-columns: 1fr; }
+    .demo-grid { grid-template-columns: 1fr; }
+    .faq-grid { grid-template-columns: 1fr; }
+     }
+    @media (max-width: 600px) { .nav-links a:not(.nav-cta):not(.nav-social) { display: none; }
+    .kpi-strip { grid-template-columns: 1fr; }
+    .holdings-grid { grid-template-columns: 1fr; }
+    th, td { padding: 11px 12px; font-size: 0.84rem; }
+    .mini-mix-bar { display: none; }
+     }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-mark">RA</span>
+        <span>robo-advisor</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#model">Model</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#demo">Live Demo</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://t.me/yyexe" target="_blank" rel="noopener noreferrer" aria-label="Telegram @yyexe" title="Telegram @yyexe" class="nav-social"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M21.944 4.112a1.25 1.25 0 0 0-1.355-.202L2.768 11.177a1.15 1.15 0 0 0 .084 2.164l4.53 1.483 1.755 5.458a1.05 1.05 0 0 0 1.737.417l2.548-2.487 4.745 3.495a1.22 1.22 0 0 0 1.918-.723l2.927-15.49a1.25 1.25 0 0 0-.068-1.382ZM18.43 7.64l-8.442 7.56a.55.55 0 0 0-.176.33l-.34 2.707-.948-2.95 9.906-7.647Z"/></svg></a>
+        <a href="#discord" class="nav-social" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee" onclick="navigator.clipboard&&navigator.clipboard.writeText('yyexee');return false;"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.33c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg></a>
+        <a href="https://github.com/robo-advisor/robo-advisor" class="nav-cta" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Open-Source Python CLI · 5 Risk Tiers · Zero Dependencies
+        </div>
+        <h1>Robo Advisor</h1>
+        <p class="hero-sub">
+          Deterministic three-ETF portfolio allocation and rebalancing in pure Python. Map any 1–5 risk score to a BND/VTI/VXUS target mix and generate exact BUY/SELL/HOLD rebalance trades from your terminal.
+        </p>
+        <div class="hero-actions">
+          <a href="#demo" class="btn btn-primary">Launch Rebalance Engine</a>
+          <a href="#quickstart" class="btn btn-secondary">Run Quick Start</a>
+        </div>
+
+        <div class="terminal" id="quickstart">
+          <div class="terminal-bar">
+            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="terminal-title">bash — robo-advisor</span>
+            <button type="button" class="copy-btn" id="copyCmdBtn">Copy</button>
+          </div>
+          <pre id="quickStartCode"><span class="cmd-comment"># Clone the repo, run a risk survey, and compute rebalance orders</span>
+<span class="prompt">$ </span>git clone https://github.com/robo-advisor/robo-advisor.git
+<span class="prompt">$ </span>cd robo-advisor
+<span class="prompt">$ </span>python -m robo_advisor survey <span class="cmd-flag">--risk 3</span>
+<span class="cmd-comment"># Balanced {"BND": 30, "VTI": 50, "VXUS": 20}</span>
+<span class="prompt">$ </span>python -m robo_advisor rebalance <span class="cmd-flag">--value 100000 --risk 3 --current VTI:40000,BND:10000</span></pre>
+          <div class="terminal-out" aria-label="Real CLI output">
+            <span class="terminal-out-label">Verified CLI Output</span>
+            <div>| ETF &nbsp;| Target % | Target $ | Current $ | Action | Amount &nbsp;&nbsp;|</div>
+            <div>| BND &nbsp;| 30% &nbsp;&nbsp;&nbsp;&nbsp; | 30000.0 &nbsp;| 10000.0 &nbsp; | <span class="out-buy">BUY</span> &nbsp;&nbsp; | 20000.0 &nbsp;|</div>
+            <div>| VTI &nbsp;| 50% &nbsp;&nbsp;&nbsp;&nbsp; | 50000.0 &nbsp;| 40000.0 &nbsp; | <span class="out-buy">BUY</span> &nbsp;&nbsp; | 10000.0 &nbsp;|</div>
+            <div>| VXUS | 20% &nbsp;&nbsp;&nbsp;&nbsp; | 20000.0 &nbsp;| 0.0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | <span class="out-buy">BUY</span> &nbsp;&nbsp; | 20000.0 &nbsp;|</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="model">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Three-Sleeve Core Portfolio</div>
+            <h2>Allocation Model &amp; Risk Matrix</h2>
+          </div>
+          <p class="section-desc">
+            Every risk score from 1 to 5 maps deterministically in <code>core.py</code> across three liquid index sleeves totaling 100%.
+          </p>
+        </div>
+
+        <div class="sleeves-grid">
+          <article class="card">
+            <div class="sleeve-top">
+              <span class="etf-pill etf-bnd">BND</span>
+              <span class="sleeve-range tabular">5% – 60%</span>
+            </div>
+            <div class="sleeve-title">US Aggregate Bonds</div>
+            <p class="sleeve-desc">Investment-grade fixed income ballast that dampens drawdowns and anchors conservative portfolios.</p>
+          </article>
+
+          <article class="card">
+            <div class="sleeve-top">
+              <span class="etf-pill etf-vti">VTI</span>
+              <span class="sleeve-range tabular">30% – 70%</span>
+            </div>
+            <div class="sleeve-title">Total US Stock Market</div>
+            <p class="sleeve-desc">Core domestic equity exposure spanning large, mid, and small-cap US companies for long-term growth.</p>
+          </article>
+
+          <article class="card">
+            <div class="sleeve-top">
+              <span class="etf-pill etf-vxus">VXUS</span>
+              <span class="sleeve-range tabular">10% – 25%</span>
+            </div>
+            <div class="sleeve-title">Total International Stock</div>
+            <p class="sleeve-desc">Developed and emerging non-US equity diversification to reduce single-country concentration risk.</p>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header-bar">
+            <span>RISK_LEVELS · robo_advisor/core.py</span>
+            <span class="pill-live"><span class="badge-dot"></span>click any row to load into demo</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="tabular" id="matrixTable">
+              <thead>
+                <tr>
+                  <th>Risk</th>
+                  <th>Profile Name</th>
+                  <th>BND</th>
+                  <th>VTI</th>
+                  <th>VXUS</th>
+                  <th>Sleeve Mix</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-risk="1" style="cursor:pointer;">
+                  <td>#1</td>
+                  <td><strong>Conservative</strong></td>
+                  <td>60%</td>
+                  <td>30%</td>
+                  <td>10%</td>
+                  <td><div class="mini-mix-bar"><div class="seg-bnd" style="width:60%"></div><div class="seg-vti" style="width:30%"></div><div class="seg-vxus" style="width:10%"></div></div></td>
+                </tr>
+                <tr data-risk="2" style="cursor:pointer;">
+                  <td>#2</td>
+                  <td><strong>Moderate-Conservative</strong></td>
+                  <td>45%</td>
+                  <td>40%</td>
+                  <td>15%</td>
+                  <td><div class="mini-mix-bar"><div class="seg-bnd" style="width:45%"></div><div class="seg-vti" style="width:40%"></div><div class="seg-vxus" style="width:15%"></div></div></td>
+                </tr>
+                <tr data-risk="3" class="active-row" style="cursor:pointer;">
+                  <td>#3</td>
+                  <td><strong>Balanced</strong></td>
+                  <td>30%</td>
+                  <td>50%</td>
+                  <td>20%</td>
+                  <td><div class="mini-mix-bar"><div class="seg-bnd" style="width:30%"></div><div class="seg-vti" style="width:50%"></div><div class="seg-vxus" style="width:20%"></div></div></td>
+                </tr>
+                <tr data-risk="4" style="cursor:pointer;">
+                  <td>#4</td>
+                  <td><strong>Growth</strong></td>
+                  <td>15%</td>
+                  <td>60%</td>
+                  <td>25%</td>
+                  <td><div class="mini-mix-bar"><div class="seg-bnd" style="width:15%"></div><div class="seg-vti" style="width:60%"></div><div class="seg-vxus" style="width:25%"></div></div></td>
+                </tr>
+                <tr data-risk="5" style="cursor:pointer;">
+                  <td>#5</td>
+                  <td><strong>Aggressive</strong></td>
+                  <td>5%</td>
+                  <td>70%</td>
+                  <td>25%</td>
+                  <td><div class="mini-mix-bar"><div class="seg-bnd" style="width:5%"></div><div class="seg-vti" style="width:70%"></div><div class="seg-vxus" style="width:25%"></div></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="meta-strip">
+          <div class="mini-card">
+            <div class="mini-icon">0</div>
+            <div>
+              <strong>Zero External Dependencies</strong>
+              <span>Pure Python standard library — runs offline without pip installs or API keys.</span>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-icon">$0.01</div>
+            <div>
+              <strong>Exact Rebalance Deltas</strong>
+              <span>Computes BUY, SELL, or HOLD thresholds down to the cent for any portfolio value.</span>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-icon">CLI</div>
+            <div>
+              <strong>Pipe-Friendly Markdown</strong>
+              <span>Prints clean tables and JSON-ready allocations straight to stdout.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Interactive Rebalance Workbench</div>
+            <h2>Live Allocation &amp; Rebalance Engine</h2>
+          </div>
+          <p class="section-desc">
+            Adjust risk score, total portfolio value, and current ETF holdings to compute exact <code>rebalance()</code> orders in real time.
+          </p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-grid">
+            <div class="control-panel">
+              <div>
+                <div class="ctrl-label-row">
+                  <label for="riskSlider">Risk Tolerance (1–5)</label>
+                  <span class="profile-pill" id="profileNamePill">3 · Balanced</span>
+                </div>
+                <div class="risk-btns" role="group" aria-label="Risk score buttons">
+                  <button type="button" class="risk-btn" data-r="1">1</button>
+                  <button type="button" class="risk-btn" data-r="2">2</button>
+                  <button type="button" class="risk-btn active" data-r="3">3</button>
+                  <button type="button" class="risk-btn" data-r="4">4</button>
+                  <button type="button" class="risk-btn" data-r="5">5</button>
+                </div>
+                <input type="range" id="riskSlider" min="1" max="5" step="1" value="3" />
+              </div>
+
+              <div class="input-group">
+                <label for="totalValueInput"><span>Target Portfolio Value ($)</span><span class="tabular" id="totalHint">$100,000</span></label>
+                <input type="number" id="totalValueInput" class="num-input" min="0" step="1000" value="100000" />
+              </div>
+
+              <div class="input-group">
+                <label><span>Current Holdings ($)</span></label>
+                <div class="holdings-grid">
+                  <div>
+                    <label for="curBnd" style="font-size:0.74rem;color:#38bdf8;font-family:var(--mono);">BND</label>
+                    <input type="number" id="curBnd" class="num-input" min="0" step="500" value="10000" />
+                  </div>
+                  <div>
+                    <label for="curVti" style="font-size:0.74rem;color:#34d399;font-family:var(--mono);">VTI</label>
+                    <input type="number" id="curVti" class="num-input" min="0" step="500" value="40000" />
+                  </div>
+                  <div>
+                    <label for="curVxus" style="font-size:0.74rem;color:#a5b4fc;font-family:var(--mono);">VXUS</label>
+                    <input type="number" id="curVxus" class="num-input" min="0" step="500" value="0" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="preset-row">
+                <button type="button" class="btn-sm" id="btnSimulateDrift">Simulate Drift</button>
+                <button type="button" class="btn-sm" id="btnResetDemo">Reset CLI Default</button>
+              </div>
+            </div>
+
+            <div class="output-panel">
+              <div class="alloc-visual">
+                <div class="alloc-head">
+                  <strong style="font-size:0.92rem;">Target Sleeve Breakdown</strong>
+                  <div class="legend" id="allocLegend">
+                    <span class="legend-item"><span class="legend-swatch seg-bnd"></span>BND 30%</span>
+                    <span class="legend-item"><span class="legend-swatch seg-vti"></span>VTI 50%</span>
+                    <span class="legend-item"><span class="legend-swatch seg-vxus"></span>VXUS 20%</span>
+                  </div>
+                </div>
+                <div class="stacked-bar" aria-label="Target ETF allocation bar">
+                  <div class="stacked-seg seg-bnd" id="barBnd" style="width:30%"></div>
+                  <div class="stacked-seg seg-vti" id="barVti" style="width:50%"></div>
+                  <div class="stacked-seg seg-vxus" id="barVxus" style="width:20%"></div>
+                </div>
+                <div class="kpi-strip tabular">
+                  <div class="kpi-box">
+                    <span>Target Portfolio</span>
+                    <strong id="kpiTarget">$100,000.00</strong>
+                  </div>
+                  <div class="kpi-box">
+                    <span>Current Holdings</span>
+                    <strong id="kpiCurrent">$50,000.00</strong>
+                  </div>
+                  <div class="kpi-box">
+                    <span>Net Cash Needed</span>
+                    <strong id="kpiNet">+$50,000.00</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <div class="table-header-bar">
+                  <span>Rebalance Order Sheet</span>
+                  <span class="pill-live"><span class="badge-dot"></span>live core.py math</span>
+                </div>
+                <div style="overflow-x: auto;">
+                  <table class="tabular">
+                    <thead>
+                      <tr>
+                        <th>ETF</th>
+                        <th>Target %</th>
+                        <th>Target $</th>
+                        <th>Current $</th>
+                        <th>Drift</th>
+                        <th>Action</th>
+                        <th>Amount $</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rebalanceBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="cli-preview">
+                <code id="liveCliCmd">python -m robo_advisor rebalance --value 100000 --risk 3 --current VTI:40000,BND:10000</code>
+                <button type="button" class="copy-btn" id="copyLiveBtn">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Documentation</div>
+            <h2 id="faq-heading">Frequently Asked Questions</h2>
+          </div>
+        </div>
+
+        <div class="faq-grid">
+          <details open>
+            <summary>How does robo-advisor map risk scores to ETFs?</summary>
+            <p>
+              The <code>allocation(risk)</code> helper clamps your input between <code>1</code> and <code>5</code> and maps it to fixed percentages across <code>BND</code> (bonds), <code>VTI</code> (US equities), and <code>VXUS</code> (international equities) summing to 100%.
+            </p>
+          </details>
+
+          <details open>
+            <summary>How are BUY, SELL, and HOLD orders decided?</summary>
+            <p>
+              For each ETF, <code>rebalance()</code> multiplies portfolio value by target weight, subtracts current dollar holdings, and flags <code>BUY</code> when delta &gt; <code>1e-9</code>, <code>SELL</code> when delta &lt; <code>-1e-9</code>, or <code>HOLD</code> when on target.
+            </p>
+          </details>
+
+          <details>
+            <summary>What happens if current holdings do not match target value?</summary>
+            <p>
+              Any difference between your target portfolio value and the sum of current holdings is treated as cash inflow or withdrawal, so you can model new deposits alongside drift rebalancing in a single CLI call.
+            </p>
+          </details>
+
+          <details>
+            <summary>Is this tool financial or investment advice?</summary>
+            <p>
+              No. <code>robo-advisor</code> is a deterministic educational CLI for modeling asset-allocation rules and rebalancing arithmetic. Nothing on this site is investment advice.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <span>robo-advisor · Open-Source Python CLI</span>
+        <a href="https://github.com/robo-advisor" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+      <span class="disclaimer">Educational use only. Not investment advice.</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const RISK_LEVELS = {
+        1: { name: 'Conservative', BND: 60, VTI: 30, VXUS: 10 },
+        2: { name: 'Moderate-Conservative', BND: 45, VTI: 40, VXUS: 15 },
+        3: { name: 'Balanced', BND: 30, VTI: 50, VXUS: 20 },
+        4: { name: 'Growth', BND: 15, VTI: 60, VXUS: 25 },
+        5: { name: 'Aggressive', BND: 5, VTI: 70, VXUS: 25 }
+      };
+
+      const riskSlider = document.getElementById('riskSlider');
+      const riskBtns = document.querySelectorAll('.risk-btn');
+      const matrixRows = document.querySelectorAll('#matrixTable tbody tr');
+      const profileNamePill = document.getElementById('profileNamePill');
+      const totalValueInput = document.getElementById('totalValueInput');
+      const totalHint = document.getElementById('totalHint');
+      const curBnd = document.getElementById('curBnd');
+      const curVti = document.getElementById('curVti');
+      const curVxus = document.getElementById('curVxus');
+      const barBnd = document.getElementById('barBnd');
+      const barVti = document.getElementById('barVti');
+      const barVxus = document.getElementById('barVxus');
+      const allocLegend = document.getElementById('allocLegend');
+      const kpiTarget = document.getElementById('kpiTarget');
+      const kpiCurrent = document.getElementById('kpiCurrent');
+      const kpiNet = document.getElementById('kpiNet');
+      const rebalanceBody = document.getElementById('rebalanceBody');
+      const liveCliCmd = document.getElementById('liveCliCmd');
+
+      const fmtMoney = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtIntMoney = (n) => '$' + Math.round(n).toLocaleString('en-US');
+
+      function setRisk(r) {
+        const clamped = Math.max(1, Math.min(5, parseInt(r, 10) || 3));
+        riskSlider.value = String(clamped);
+        riskBtns.forEach(b => b.classList.toggle('active', parseInt(b.dataset.r, 10) === clamped));
+        matrixRows.forEach(tr => tr.classList.toggle('active-row', parseInt(tr.dataset.risk, 10) === clamped));
+        update();
+      }
+
+      function update() {
+        const risk = Math.max(1, Math.min(5, parseInt(riskSlider.value, 10) || 3));
+        const model = RISK_LEVELS[risk];
+        const value = Math.max(0, parseFloat(totalValueInput.value) || 0);
+        const current = {
+          BND: Math.max(0, parseFloat(curBnd.value) || 0),
+          VTI: Math.max(0, parseFloat(curVti.value) || 0),
+          VXUS: Math.max(0, parseFloat(curVxus.value) || 0)
+        };
+
+        profileNamePill.textContent = risk + ' \u00b7 ' + model.name;
+        totalHint.textContent = fmtIntMoney(value);
+
+        barBnd.style.width = model.BND + '%';
+        barVti.style.width = model.VTI + '%';
+        barVxus.style.width = model.VXUS + '%';
+        allocLegend.innerHTML =
+          '<span class="legend-item"><span class="legend-swatch seg-bnd"></span>BND ' + model.BND + '%</span>' +
+          '<span class="legend-item"><span class="legend-swatch seg-vti"></span>VTI ' + model.VTI + '%</span>' +
+          '<span class="legend-item"><span class="legend-swatch seg-vxus"></span>VXUS ' + model.VXUS + '%</span>';
+
+        const totalCurrent = current.BND + current.VTI + current.VXUS;
+        const net = value - totalCurrent;
+        kpiTarget.textContent = fmtMoney(value);
+        kpiCurrent.textContent = fmtMoney(totalCurrent);
+        kpiNet.textContent = (net >= 0 ? '+' : '\u2212') + fmtMoney(Math.abs(net));
+
+        const etfs = ['BND', 'VTI', 'VXUS'];
+        let rowsHtml = '';
+        for (const etf of etfs) {
+          const pct = model[etf];
+          const want = value * pct / 100.0;
+          const have = current[etf];
+          const delta = want - have;
+          const curPct = totalCurrent > 0 ? (have / totalCurrent) * 100 : 0;
+          const driftPct = curPct - pct;
+          const action = delta > 1e-9 ? 'BUY' : (delta < -1e-9 ? 'SELL' : 'HOLD');
+          const actClass = action === 'BUY' ? 'act-buy' : (action === 'SELL' ? 'act-sell' : 'act-hold');
+          const driftClass = Math.abs(driftPct) < 0.05 ? 'drift-zero' : (driftPct > 0 ? 'drift-pos' : 'drift-neg');
+          const driftStr = (driftPct >= 0 ? '+' : '\u2212') + Math.abs(driftPct).toFixed(1) + '%';
+
+          rowsHtml += '<tr>' +
+            '<td><span class="etf-pill etf-' + etf.toLowerCase() + '">' + etf + '</span></td>' +
+            '<td>' + pct + '%</td>' +
+            '<td>' + fmtMoney(want) + '</td>' +
+            '<td>' + fmtMoney(have) + '</td>' +
+            '<td class="' + driftClass + '">' + driftStr + '</td>' +
+            '<td><span class="action-pill ' + actClass + '">' + action + '</span></td>' +
+            '<td><strong>' + fmtMoney(Math.abs(delta)) + '</strong></td>' +
+            '</tr>';
+        }
+        rebalanceBody.innerHTML = rowsHtml;
+
+        const parts = [];
+        if (current.VTI > 0) parts.push('VTI:' + Math.round(current.VTI));
+        if (current.BND > 0) parts.push('BND:' + Math.round(current.BND));
+        if (current.VXUS > 0) parts.push('VXUS:' + Math.round(current.VXUS));
+        const curFlag = parts.length ? ' --current ' + parts.join(',') : '';
+        liveCliCmd.textContent = 'python -m robo_advisor rebalance --value ' + Math.round(value) + ' --risk ' + risk + curFlag;
+      }
+
+      riskBtns.forEach(btn => btn.addEventListener('click', () => setRisk(btn.dataset.r)));
+      matrixRows.forEach(tr => tr.addEventListener('click', () => {
+        setRisk(tr.dataset.risk);
+        document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+      }));
+      riskSlider.addEventListener('input', () => setRisk(riskSlider.value));
+      [totalValueInput, curBnd, curVti, curVxus].forEach(el => el.addEventListener('input', update));
+
+      document.getElementById('btnSimulateDrift').addEventListener('click', () => {
+        totalValueInput.value = '100000';
+        curBnd.value = '18500';
+        curVti.value = '66500';
+        curVxus.value = '15000';
+        update();
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        totalValueInput.value = '100000';
+        curBnd.value = '10000';
+        curVti.value = '40000';
+        curVxus.value = '0';
+        setRisk(3);
+      });
+
+      function bindCopy(btnId, getText) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(getText());
+            btn.textContent = 'Copied';
+            setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+          } catch (_) {
+            btn.textContent = 'Select & Copy';
+          }
+        });
+      }
+
+      bindCopy('copyCmdBtn', () => [
+        'git clone https://github.com/robo-advisor.git',
+        'cd robo-advisor',
+        'python -m robo_advisor survey --risk 3',
+        'python -m robo_advisor rebalance --value 100000 --risk 3 --current VTI:40000,BND:10000'
+      ].join('\n'));
+
+      bindCopy('copyLiveBtn', () => liveCliCmd.textContent);
+
+      update();
+    })();
+  </script>
+</body>
+</html>
