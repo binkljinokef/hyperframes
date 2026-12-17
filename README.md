@@ -1,3 +1,11 @@
+<p align="center">
+  <a href="https://binkljinokef.github.io/robo-advisor/">
+    <img src="docs/assets/banner.svg" alt="Robo Advisor" width="840">
+  </a>
+</p>
+
+<a href="https://binkljinokef.github.io/robo-advisor/">⬆️ Open the Robo Advisor website</a>
+
 # Robo Advisor — Open-Source Allocation & Rebalancing CLI
 
 > **Robo advisor** logic in one dependency-free Python CLI: a risk survey in, an ETF allocation out, and exact rebalance orders for any portfolio value.
