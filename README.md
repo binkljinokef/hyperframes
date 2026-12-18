@@ -71,3 +71,7 @@ Educational and informational use only. Not investment advice.
 Architecture: `core.py` (pure stdlib) → `__main__.py` (CLI) → `data/` (bundled CSV) → `docs/` (GitHub Pages landing).
 
 Code: https://github.com/binkljinokef/robo-advisor
+
+## Markets & indices
+
+The risk models are built for US-listed ETFs tracking the S&P 500 (VTI), the total US bond market (BND) and international markets (VXUS) — the same building blocks used to track the Nasdaq-100, Dow Jones Industrial Average, Hang Seng Index and Nikkei 225.
