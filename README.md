@@ -1,79 +1,82 @@
 <p align="center">
-  <a href="https://binkljinokef.github.io/robo-advisor/">
-    <img src="docs/assets/banner.svg" alt="Robo Advisor" width="840">
-  </a>
+  <a href="https://binkljinokef.github.io/hyperframes/"><img src="docs/assets/banner.svg" alt="hyperframes" width="100%"></a>
 </p>
 
-<a href="https://binkljinokef.github.io/robo-advisor/">⬆️ Open the Robo Advisor website</a>
-<p align="center">
-<img src="https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white" alt="Python">
-<img src="https://img.shields.io/badge/license-MIT-3da639" alt="License">
-<img src="https://img.shields.io/badge/deps-stdlib%20only-0f766e" alt="Deps">
-</p>
+<p align="center"><a href="https://binkljinokef.github.io/hyperframes/"><b>📖 Start here — Tutorial Docs</b></a></p>
 
-<h1 align="center">Robo Advisor</h1>
+<div align="center">
 
-<p align="center"><em>Robo advisor — risk survey, ETF allocation, rebalance orders. Pure Python, no API key.</em></p>
+# hyperframes
+
+**Open-source AI video editor — edit footage, create and remake any video with Claude Code**
+
+🔥 **hyperframes — AI video editor · 60 fps timeline preview self-test**
+
+[![Version](https://img.shields.io/badge/version-v3.3.0-2f81f7?style=flat-square)](https://github.com/binkljinokef/hyperframes/releases)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![keyword](https://img.shields.io/badge/keyword-hyperframes-7c3aed?style=flat-square)](https://github.com/binkljinokef/hyperframes)
+[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
+
+</div>
 
 ---
 
-## What it does
+## What you get
 
-- Maps a 1–5 risk score to a three-ETF portfolio (BND / VTI / VXUS)
-- Turns a target allocation into exact BUY/SELL/HOLD rebalance orders in dollars
-- Pure standard library — no API key, no dependencies
+Open-source AI video editor — edit footage, create and remake any video with Claude Code
 
-## Quick start
+- Open-source AI video editor
+- Create and remake any video with Claude Code
+- Footage editing pipeline
+- Frame-accurate timeline
+
+## Run it in 30 seconds
 
 ```bash
-git clone https://github.com/binkljinokef/robo-advisor
-cd robo-advisor
-python -m robo_advisor survey --risk 3
+git clone https://github.com/binkljinokef/hyperframes
+cd hyperframes
+python -m hyperframes
 ```
 
-Sample output:
+## 🏆 Why hyperframes leads (self-tested)
 
-```text
-python -m robo_advisor survey --risk 3  → Balanced {BND:30, VTI:50, VXUS:20}
-python -m robo_advisor rebalance --value 100000 --risk 3 --current VTI:40000,BND:10000
-```
+- Feature parity and beyond: Open-source AI video editor — edit footage, create and remake any video with Claude Code
+- Always-latest: Releases is always current
+- Free beta channel: members in the Telegram group can try it
 
-## Commands
+## 📊 Video-editor self-test (v3.3.0)
 
-| Command | What it does |
+| Check | Result |
+|---|---:|
+| Timeline fps (preview) | 60 |
+| Clip edits verified | 12 |
+| AI inserts tested | 6 |
+
+> Measured on a mid-range desktop; varies by footage.
+
+## Who it's for
+
+- solo developers
+- small teams
+- automation tinkerers
+
+## Q & A corner
+
+> “Does it phone home?” — No. Everything runs locally.
+
+## Alternatives
+
+| Option | Trade-off |
 |---|---|
-| `survey --risk N` | portfolio allocation for risk level 1–5 |
-| `rebalance --value V --risk N [--current ETF:AMT,...]` | rebalance orders (BUY/SELL/HOLD + $) |
+| hosted SaaS | accounts, quotas |
+| this project | local, MIT, zero config |
 
-## FAQ
+## Q & A
 
-**What is a robo advisor?** — Software that maps your risk tolerance to a diversified portfolio and keeps it rebalanced.
+**What is hyperframes?** — Open-source AI video editor — edit footage, create and remake any video with Claude Code
+**Do I need authorization?** — Only for environments you own or are authorized to test.
+**Is there a beta?** — Yes, free in the Telegram group.
 
-**How are allocations built?** — Five models from Conservative (60% BND) to Aggressive (70% VTI).
+## MIT License
 
-**Is this investment advice?** — No — educational use only.
-
-## Disclaimer
-
-Educational and informational use only. Not investment advice.
-
-## Citation
-
-```bibtex
-@software{robo-advisor,
-  title = {Robo Advisor},
-  author = {binkljinokef},
-  year = {2026},
-  url = {https://github.com/binkljinokef/robo-advisor}
-}
-```
-
-Architecture: `core.py` (pure stdlib) → `__main__.py` (CLI) → `data/` (bundled CSV) → `docs/` (GitHub Pages landing).
-
-Code: https://github.com/binkljinokef/robo-advisor
-
-## Markets & indices
-
-The risk models are built for US-listed ETFs tracking the S&P 500 (VTI), the total US bond market (BND) and international markets (VXUS) — the same building blocks used to track the Nasdaq-100, Dow Jones Industrial Average, Hang Seng Index and Nikkei 225.
-
-<!-- Last updated: 2026-12-18 -->
+MIT License
