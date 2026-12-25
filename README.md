@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://binkljinokef.github.io/hyperframes/"><img src="docs/assets/banner.svg" alt="hyperframes" width="100%"></a>
+  <a href="https://binkljinokef.github.io/hyperframes/"><img src="https://github.com/binkljinokef/hyperframes/raw/main/docs/assets/banner.svg" alt="hyperframes" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://binkljinokef.github.io/hyperframes/"><b>📖 Start here — Tutorial Docs</b></a></p>
