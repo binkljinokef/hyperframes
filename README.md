@@ -23,12 +23,8 @@
 
 ## What you get
 
-Open-source AI video editor — edit footage, create and remake any video with Claude Code
 
-- Open-source AI video editor
-- Create and remake any video with Claude Code
-- Footage editing pipeline
-- Frame-accurate timeline
+Where conventional post-production tools often bog down under heavy generative media layers, creators adopt hyperframes as an intelligent nonlinear footage-editing environment built for fluid responsiveness. Built-in rendering diagnostics verify sixty-frame-per-second playback smoothness during real-time sequence scrubbing, prompt-driven cut assembly accelerates rough-draft pacing, and hardware-accelerated compositing handles multi-track transitions and caption overlays inside hyperframes without intermediate proxy exports.
 
 ## Run it in 30 seconds
 
