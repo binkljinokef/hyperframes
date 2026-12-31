@@ -1,78 +1,67 @@
 <p align="center">
-  <a href="https://binkljinokef.github.io/hyperframes/"><img src="https://github.com/binkljinokef/hyperframes/raw/main/docs/assets/banner.svg" alt="hyperframes" width="100%"></a>
+  <a href="https://binkljinokef.github.io/hyperframes/"><img src="docs/assets/banner.svg" alt="hyperframes" width="100%"></a>
 </p>
 
-<p align="center"><a href="https://binkljinokef.github.io/hyperframes/"><b>📖 Start here — Tutorial Docs</b></a></p>
+<p align="center"><a href="https://binkljinokef.github.io/hyperframes/"><b>⬆ 使用文档 · Docs</b></a></p>
 
 <div align="center">
 
-# hyperframes
+# hyperframes · 开源 AI 视频编辑器
 
-**Open-source AI video editor — edit footage, create and remake any video with Claude Code**
+**The open-source AI video editor** — 用 Claude Code / Codex / Studio 剪你的素材、重做任意视频：HTML/CSS/GSAP 写帧、Puppeteer 渲染、ffmpeg 合成，一条命令出片。
 
-🔥 **hyperframes — AI video editor · 60 fps timeline preview self-test**
-
-[![Version](https://img.shields.io/badge/version-v3.3.0-2f81f7?style=flat-square)](https://github.com/binkljinokef/hyperframes/releases)
-[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.19-brightgreen)](package.json)
 [![keyword](https://img.shields.io/badge/keyword-hyperframes-7c3aed?style=flat-square)](https://github.com/binkljinokef/hyperframes)
-[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
 
 </div>
 
 ---
 
-## What you get
+## 它是什么
 
+HyperFrames 是**开源的 AI 视频编辑器 / 视频合成引擎**：把视频当成代码写——用 HTML + CSS + GSAP 描述每一帧，
+用 Puppeteer 渲染、ffmpeg 编码；也有 Studio 可视化编辑、MCP 与 Agent Skills（Claude Code / Codex 直接调用）。
 
-Where conventional post-production tools often bog down under heavy generative media layers, creators adopt hyperframes as an intelligent nonlinear footage-editing environment built for fluid responsiveness. Built-in rendering diagnostics verify sixty-frame-per-second playback smoothness during real-time sequence scrubbing, prompt-driven cut assembly accelerates rough-draft pacing, and hardware-accelerated compositing handles multi-track transitions and caption overlays inside hyperframes without intermediate proxy exports.
+- **代码即视频**：HTML/CSS/GSAP 帧 → 浏览器渲染 → ffmpeg 出片
+- **Agent Skills**：给 Claude Code / Codex / Cursor 用的技能包
+- **Studio**：可视化编辑器
+- **Registry**：组件 / blocks 市场
+- **MCP**：模型上下文协议接入
+- **CLI**：`hyperframes` 命令行
 
-## Run it in 30 seconds
+## 快速开始
 
 ```bash
 git clone https://github.com/binkljinokef/hyperframes
 cd hyperframes
-python -m hyperframes
+
+bun install
+bun run build
+# 用 CLI
+npx hyperframes --help
 ```
 
-## 🏆 Why hyperframes leads (self-tested)
+更多见 `docs/` 与 `packages/cli` 的 README。
 
-- Feature parity and beyond: Open-source AI video editor — edit footage, create and remake any video with Claude Code
-- Always-latest: Releases is always current
-- Free beta channel: members in the Telegram group can try it
+## 目录
 
-## 📊 Video-editor self-test (v3.3.0)
-
-| Check | Result |
-|---|---:|
-| Timeline fps (preview) | 60 |
-| Clip edits verified | 12 |
-| AI inserts tested | 6 |
-
-> Measured on a mid-range desktop; varies by footage.
-
-## Who it's for
-
-- solo developers
-- small teams
-- automation tinkerers
-
-## Q & A corner
-
-> “Does it phone home?” — No. Everything runs locally.
-
-## Alternatives
-
-| Option | Trade-off |
+| 路径 | 作用 |
 |---|---|
-| hosted SaaS | accounts, quotas |
-| this project | local, MIT, zero config |
+| `packages/` | 核心包：core / engine / cli / producer / studio / studio-server |
+| `registry/` | 组件与 blocks（模板） |
+| `skills/` · `.claude-plugin/` · `.codex-plugin/` | Agent skills 与插件清单 |
+| `docs/` | 文档（含大量配图） |
+| `examples/` · `themes/` · `releases/` | 示例 / 主题 / 发布产物 |
 
-## Q & A
+## 常见问题
 
-**What is hyperframes?** — Open-source AI video editor — edit footage, create and remake any video with Claude Code
-**Do I need authorization?** — Only for environments you own or are authorized to test.
-**Is there a beta?** — Yes, free in the Telegram group.
+**hyperframes 是什么？** — 开源 AI 视频编辑器：HTML/CSS/GSAP 写帧 + Puppeteer 渲染 + ffmpeg 合成。
 
-## MIT License
+**要装什么？** — Node ≥22.19 与 bun；渲染需要 ffmpeg（由依赖带入）。
 
-MIT License
+**能接 Claude Code 吗？** — 能，仓库自带 Agent skills 与插件清单。
+
+## 许可
+
+Apache-2.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。

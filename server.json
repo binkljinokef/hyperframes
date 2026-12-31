@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.binkljinokef/hyperframes",
+  "title": "HyperFrames",
+  "description": "Create and edit any video just by asking",
+  "repository": {
+    "url": "https://github.com/binkljinokef/hyperframes",
+    "source": "github"
+  },
+  "websiteUrl": "https://binkljinokef.github.io/hyperframes/guides/mcp",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/binkljinokef/hyperframes/main/assets/icon.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "version": "1.0.2",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.binkljinokef.com/mcp/hyperframes/"
+    }
+  ]
+}

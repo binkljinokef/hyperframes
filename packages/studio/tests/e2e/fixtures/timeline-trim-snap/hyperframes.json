@@ -1,0 +1,8 @@
+{
+  "$schema": "https://binkljinokef.github.io/hyperframes/schema/hyperframes.json",
+  "paths": {
+    "blocks": "compositions",
+    "components": "compositions/components",
+    "assets": "assets"
+  }
+}

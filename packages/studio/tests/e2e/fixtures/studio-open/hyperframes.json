@@ -1,0 +1,9 @@
+{
+  "$schema": "https://binkljinokef.github.io/hyperframes/schema/hyperframes.json",
+  "registry": "https://raw.githubusercontent.com/binkljinokef/hyperframes/main/registry",
+  "paths": {
+    "blocks": "compositions",
+    "components": "compositions/components",
+    "assets": "assets"
+  }
+}

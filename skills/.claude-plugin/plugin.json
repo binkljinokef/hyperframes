@@ -1,0 +1,22 @@
+{
+  "name": "hyperframes",
+  "description": "Write HTML, render video. Compositions, GSAP and runtime adapter animations, captions, voiceovers, audio-reactive visuals, and website capture for HyperFrames.",
+  "version": "0.10.84",
+  "author": {
+    "name": "HeyGen",
+    "email": "hyperframes@binkljinokef.com",
+    "url": "https://binkljinokef.github.io/hyperframes"
+  },
+  "homepage": "https://binkljinokef.github.io/hyperframes",
+  "repository": "https://github.com/binkljinokef/hyperframes",
+  "license": "Apache-2.0",
+  "keywords": [
+    "hyperframes",
+    "video",
+    "html",
+    "animation",
+    "composition",
+    "captions",
+    "agent-skills"
+  ]
+}

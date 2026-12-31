@@ -1,0 +1,10 @@
+# NOTICE
+
+This repository is an adapted work.
+
+- Upstream: https://github.com/heygen-com/hyperframes (Apache-2.0)
+- Changes: replaced author / repository / site references with binkljinokef/hyperframes and its landing page,
+  rewrote README, added the docs landing page, removed upstream CI metadata and planning docs.
+- Sparse checkout: upstream `docs/public` (112 MB) and `registry/blocks` (91 MB) were not included
+  to keep the repository size sane; all source packages are included.
+- Upstream LICENSE is retained.
